@@ -7,20 +7,14 @@
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500&display=swap" rel="stylesheet">
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
 
     :root {
-      --bg: #000000;
-      --text: #f0ede6;
-      --muted: #7a7870;
-      --faint: rgba(255,255,255,0.25);
-    }
-    body.light {
       --bg: #FFFFFF;
-      --text: #000000;
-      --muted: #555555;
+      --text: #3d3d3d;
+      --muted: #8a8a8a;
       --faint: rgba(0,0,0,0.2);
     }
 
@@ -29,86 +23,42 @@
     body {
       background: var(--bg);
       min-height: 100vh;
-      font-family: 'DM Sans', sans-serif;
+      font-family: 'Manrope', sans-serif;
       transition: background 0.2s ease;
     }
+    .banner {
+      display: block;
+      width: calc(100% - 96px);
+      max-width: 584px;
+      height: auto;
+      margin: 0 auto;
+      mix-blend-mode: multiply; /* white in the image melts into the page */
+      /* fade the bottom and (more strongly) the left edge */
+      -webkit-mask-image: linear-gradient(to bottom, #000 70%, transparent), linear-gradient(to right, transparent, #000 35%);
+      -webkit-mask-composite: source-in;
+      mask-image: linear-gradient(to bottom, #000 70%, transparent), linear-gradient(to right, transparent, #000 35%);
+      mask-composite: intersect;
+    }
     #hero {
-      padding: 50px 48px 0;
+      padding: 24px 48px 0;
       max-width: 680px;
       margin: 0 auto;
     }
     .name-row {
       position: relative;
-      max-width: 514px; /* ball lines up with where the 2nd bullet's first line ends ("creator") */
       margin-bottom: 32px;
     }
 
     #hero h1 {
-      font-family: 'DM Sans', sans-serif;
-      font-size: 32px;
+      font-family: 'Manrope', sans-serif;
+      font-size: 24px;
       font-weight: 400;
       color: var(--text);
-      padding-right: 40px; /* keeps the name clear of the ball */
       transition: color 0.2s ease;
     }
 
-    /* BASKETBALL DRIBBLE */
-    .dribble {
-      position: absolute;
-      right: 0;
-      bottom: 0;
-      width: 26px;
-      height: 58px;
-    }
-
-    .ball {
-      position: absolute;
-      left: 1px;
-      top: 0;
-      width: 24px;
-      height: 24px;
-      transform-origin: 50% 100%;
-      animation: dribble 0.9s infinite;
-    }
-
-    /* Ball takes the page background with seams in the text color, so it flips with the theme */
-    .ball circle { fill: var(--bg); }
-    .ball circle, .ball path { stroke: var(--text); transition: fill 0.2s ease, stroke 0.2s ease; }
-
-    .ball-shadow {
-      position: absolute;
-      left: 3px;
-      bottom: 0;
-      width: 20px;
-      height: 4px;
-      border-radius: 50%;
-      background: var(--text);
-      opacity: 0.15;
-      animation: dribble-shadow 0.9s infinite;
-    }
-
-    /* Falls with gravity, squashes on the floor, springs back up */
-    @keyframes dribble {
-      0%   { transform: translateY(0); animation-timing-function: cubic-bezier(0.5, 0, 1, 1); }
-      46%  { transform: translateY(30px) scale(1, 1); }
-      52%  { transform: translateY(32px) scale(1.15, 0.85); animation-timing-function: cubic-bezier(0, 0, 0.5, 1); }
-      58%  { transform: translateY(30px) scale(1, 1); }
-      100% { transform: translateY(0); }
-    }
-
-    @keyframes dribble-shadow {
-      0%   { transform: scaleX(0.5); opacity: 0.08; animation-timing-function: cubic-bezier(0.5, 0, 1, 1); }
-      52%  { transform: scaleX(1.1); opacity: 0.3; animation-timing-function: cubic-bezier(0, 0, 0.5, 1); }
-      100% { transform: scaleX(0.5); opacity: 0.08; }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .ball, .ball-shadow { animation: none; }
-      .ball { top: 32px; }
-    }
-
     #hero p {
-      font-family: 'DM Sans', sans-serif;
+      font-family: 'Manrope', sans-serif;
       font-size: 16px;
       line-height: 1.8;
       color: var(--text);
@@ -123,7 +73,7 @@
     }
 
     .hero-list li {
-      font-family: 'DM Sans', sans-serif;
+      font-family: 'Manrope', sans-serif;
       font-size: 16px;
       line-height: 1.8;
       color: var(--text);
@@ -169,38 +119,24 @@
     /* CONTACT */
     .contact-row {
       display: flex;
-      gap: 32px;
+      gap: 12px;
       align-items: center;
       justify-content: center;
       margin-top: 64px;
     }
 
     .contact-row a {
-      font-family: 'DM Sans', sans-serif;
+      font-family: 'Manrope', sans-serif;
       font-size: 13px;
-      color: #FFFFFF;
+      color: var(--muted);
       text-decoration: none;
       transition: color 0.15s;
     }
 
     .contact-row a:hover { color: var(--text); }
+    .contact-row a + a::before { content: "/"; margin-right: 12px; color: var(--faint, rgba(0,0,0,0.2)); }
 
-    body.light .contact-row a { color: var(--muted); }
 
-    .theme-toggle {
-      background: none;
-      border: none;
-      cursor: pointer;
-      font-size: 16px;
-      color: #FFFFFF;
-      padding: 0;
-      line-height: 1;
-      transition: color 0.15s;
-    }
-
-    .theme-toggle:hover { color: var(--text); }
-
-    body.light .theme-toggle { color: var(--muted); }
 
     /* SECTIONS (Work, Writing) */
     .section {
@@ -210,8 +146,8 @@
     }
 
     .section h2 {
-      font-family: 'DM Sans', sans-serif;
-      font-size: 32px;
+      font-family: 'Manrope', sans-serif;
+      font-size: 24px;
       font-weight: 400;
       color: var(--text);
       margin-bottom: 16px;
@@ -223,7 +159,7 @@
     }
 
     .section-list li {
-      font-family: 'DM Sans', sans-serif;
+      font-family: 'Manrope', sans-serif;
       font-size: 16px;
       line-height: 1.8;
       color: var(--muted);
@@ -288,41 +224,27 @@
 
     @media (max-width: 480px) {
       #hero, .section, footer { padding-left: 24px; padding-right: 24px; }
-      .contact-row { gap: 20px; flex-wrap: wrap; }
+      .banner { width: calc(100% - 48px); }
+      .contact-row { gap: 8px; flex-wrap: wrap; }
     }
 
   </style>
 </head>
 <body>
+<img class="banner" src="wallpaper.jpg" alt="">
 <section id="hero">
     <div class="name-row">
       <h1>Johnathan Chang</h1>
-      <div class="dribble" aria-hidden="true">
-        <svg class="ball" viewBox="0 0 24 24">
-          <circle cx="12" cy="12" r="11" stroke-width="1.2"/>
-          <path d="M12 1v22M1 12h22M4.2 4.2c3.8 3.3 3.8 12.3 0 15.6M19.8 4.2c-3.8 3.3-3.8 12.3 0 15.6" fill="none" stroke-width="1.2"/>
-        </svg>
-        <span class="ball-shadow"></span>
-      </div>
     </div>
 
     <div class="hover-slide" style="margin-top:32px;">
       <p><em>What I'm working on:</em></p>
       <ul class="hero-list">
-        <li>Passionate about growth, marketing, and consumer software.</li>
-        <li>Currently building @ <a data-href="https://www.launchpointhq.com" target="_blank">Launchpoint</a>, working on growth and creator sourcing.</li>
+        <li>Passionate about growth, marketing, and consumer apps.</li>
         <li>Working to become a high-end growth marketer who can bring exceptional products to market.</li>
+        <li>In my free time, I enjoy travelling, cooking, and playing sports.</li>
       </ul>
     </div>
-  </section>
-
-  <section id="work" class="section">
-    <h2>Work</h2>
-    <ul class="section-list">
-      <li><em>Growth</em> <img src="launchpoint.jpeg.jpg" alt="" class="work-logo" /><a data-href="https://www.launchpointhq.com" target="_blank" class="company">Launchpoint</a></li>
-      <li><em>Founder</em> <img src="clip-studio-logo copy.png" alt="" class="work-logo" /><span class="company">Clip Studio</span></li>
-      <li><em>Growth</em> <img src="Instagramlogo.jpg" alt="" class="work-logo" /><a data-href="https://www.instagram.com/johnathann.777" target="_blank" class="company">Instagram</a></li>
-    </ul>
   </section>
 
   <section id="writing" class="section">
@@ -340,7 +262,6 @@
       <a data-href="https://github.com/johnathanchang" target="_blank">GitHub</a>
       <a data-href="https://substack.com/@johnathanjp7" target="_blank">Substack</a>
       <a data-href="mailto:changj68@mcmaster.ca">Email</a>
-      <button class="theme-toggle" onclick="document.body.classList.toggle('light')" aria-label="Toggle light mode">☀︎</button>
     </div>
   </footer>
 
