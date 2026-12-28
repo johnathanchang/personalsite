@@ -7,7 +7,11 @@
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;500&display=swap" rel="stylesheet">
+  <script>
+    // Turn motion on before the first paint, unless the visitor prefers less of it
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('motion');
+  </script>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
 
@@ -16,6 +20,7 @@
       --text: #3d3d3d;
       --muted: #8a8a8a;
       --faint: rgba(0,0,0,0.2);
+      --pink: #e58ba6;
     }
 
     html { scroll-behavior: smooth; }
@@ -23,110 +28,96 @@
     body {
       background: var(--bg);
       min-height: 100vh;
-      font-family: 'Manrope', sans-serif;
+      font-family: 'Shippori Mincho', serif;
       transition: background 0.2s ease;
     }
-    .banner {
-      display: block;
-      width: calc(100% - 96px);
-      max-width: 584px;
-      height: auto;
-      margin: 0 auto;
-      mix-blend-mode: multiply; /* white in the image melts into the page */
-      /* fade the bottom and (more strongly) the left edge */
-      -webkit-mask-image: linear-gradient(to bottom, #000 70%, transparent), linear-gradient(to right, transparent, #000 35%);
-      -webkit-mask-composite: source-in;
-      mask-image: linear-gradient(to bottom, #000 70%, transparent), linear-gradient(to right, transparent, #000 35%);
-      mask-composite: intersect;
-    }
-    #hero {
-      padding: 24px 48px 0;
-      max-width: 680px;
-      margin: 0 auto;
-    }
-    .name-row {
+    /* STAGE: tree.js grows the tree here, behind the drawing */
+    .stage {
       position: relative;
-      margin-bottom: 32px;
+      padding-top: 60.5%; /* room for the tree above the drawing */
+      overflow: hidden;
+      cursor: grab;
+      touch-action: pan-y;
+      user-select: none;
+      -webkit-user-select: none;
     }
+    .stage.dragging { cursor: grabbing; }
+    .stage img { -webkit-user-drag: none; pointer-events: none; }
+    .tree { position: absolute; inset: 0; width: 100%; height: 100%; }
+    /* SCENE: scene.js draws a moving canvas over the still image */
+    .scene {
+      position: relative;
+      overflow: hidden;
+      mix-blend-mode: multiply; /* white in the drawing melts into the page */
+      -webkit-tap-highlight-color: transparent;
+      /* fade the bottom and both sides */
+      -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent 98%), linear-gradient(to right, transparent, #000 25%, #000 88%, transparent);
+      -webkit-mask-composite: source-in;
+      mask-image: linear-gradient(to bottom, #000 72%, transparent 98%), linear-gradient(to right, transparent, #000 25%, #000 88%, transparent);
+      mask-composite: intersect;
+      -webkit-mask-repeat: no-repeat;
+      mask-repeat: no-repeat;
+    }
+    .scene img { display: block; width: 100%; height: auto; }
+    .scene canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .motion .scene img { opacity: 0; }
+
+    .petals { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+    /* ENTRANCE: each part settles in after the ink starts to spread */
+    @keyframes settle {
+      from { opacity: 0; transform: translateY(14px); }
+    }
+    .motion .enter {
+      animation: settle 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+      animation-delay: calc(0.5s + var(--i) * 0.11s);
+    }
+
+    /* WORDS */
+    #hero { padding: 32px 24px 0; }
 
     #hero h1 {
-      font-family: 'Manrope', sans-serif;
-      font-size: 24px;
+      margin-bottom: 28px;
+      font-size: clamp(30px, 4.6vw, 52px);
       font-weight: 400;
+      line-height: 1.2;
       color: var(--text);
-      transition: color 0.2s ease;
     }
 
-    #hero p {
-      font-family: 'Manrope', sans-serif;
-      font-size: 16px;
-      line-height: 1.8;
-      color: var(--text);
-      max-width: 560px;
-      transition: color 0.2s ease;
-    }
+    #hero ul { list-style: none; }
 
-    .hero-list {
-      list-style: none;
-      margin-top: 16px;
-      max-width: 560px;
-    }
-
-    .hero-list li {
-      font-family: 'Manrope', sans-serif;
-      font-size: 16px;
-      line-height: 1.8;
-      color: var(--text);
-      padding-left: 20px;
+    #hero li {
       position: relative;
-      margin-bottom: 4px;
-      transition: color 0.2s ease;
+      margin-bottom: 14px;
+      padding-left: 24px;
+      font-size: 17px;
+      line-height: 1.7;
+      color: var(--text);
     }
-
-    .hero-list li::before {
-      content: "‣";
+    /* Ink brush stroke bullets, centered on the first line of text */
+    #hero li::before {
+      content: "";
       position: absolute;
       left: 0;
-      color: var(--muted);
-      transition: color 0.2s ease;
+      top: 0.62em;
+      width: 0.95em;
+      height: 0.475em;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 12'%3E%3Cpath fill='%231d1d1d' d='M1.2 7.6C.6 5.2 2.6 3 5.2 3.4c3.6.6 7.4.2 11-.8 2.6-.7 5-1.2 6.6-1.4-1.400 1.300-3 2.300-4.800 3.100 1 .0 2 .0 2.800.1-3.800 2.400-8.400 3.700-12.600 4.300C5.400 9.200 1.900 10.200 1.200 7.600z'/%3E%3C/svg%3E") center / contain no-repeat;
     }
 
-    .hero-list a {
-      color: var(--text);
-      font-weight: 500;
-      text-decoration: none;
-      background-image: linear-gradient(currentColor, currentColor);
-      background-repeat: no-repeat;
-      background-position: 0 100%;
-      background-size: 0% 1px;
-      transition: background-size 0.3s ease;
-    }
-
-    .hero-list a:hover {
-      background-size: 100% 1px;
-    }
-
-    .hover-slide {
-      display: block;
-      transition: transform 0.2s ease;
-      cursor: default;
-    }
-
-    .hover-slide:hover {
-      transform: translateX(10px);
-    }
+    footer { padding: 0 24px 56px; }
 
     /* CONTACT */
     .contact-row {
       display: flex;
       gap: 12px;
       align-items: center;
-      justify-content: center;
-      margin-top: 64px;
+      flex-wrap: wrap;
+      margin-top: 32px;
     }
 
     .contact-row a {
-      font-family: 'Manrope', sans-serif;
+      font-family: 'Shippori Mincho', serif;
       font-size: 13px;
       color: var(--muted);
       text-decoration: none;
@@ -138,65 +129,14 @@
 
 
 
-    /* SECTIONS (Work, Writing) */
-    .section {
-      max-width: 680px;
-      margin: 0 auto;
-      padding: 32px 48px 0;
-    }
-
-    .section h2 {
-      font-family: 'Manrope', sans-serif;
-      font-size: 24px;
-      font-weight: 400;
-      color: var(--text);
-      margin-bottom: 16px;
-      transition: color 0.2s ease;
-    }
-
-    .section-list {
-      list-style: none;
-    }
-
-    .section-list li {
-      font-family: 'Manrope', sans-serif;
-      font-size: 16px;
-      line-height: 1.8;
-      color: var(--muted);
-      padding-left: 20px;
-      position: relative;
-      margin-bottom: 8px;
-      transition: color 0.2s ease, transform 0.2s ease;
-    }
-
-    .section-list li:hover {
-      transform: translateX(10px);
-    }
-
-    .section-list li::before {
-      content: "‣";
-      position: absolute;
-      left: 0;
-      color: var(--muted);
-    }
-
-    .work-logo {
-      width: 18px;
-      height: 18px;
-      object-fit: contain;
-      border-radius: 4px;
-      vertical-align: -3px;
-      margin: 0 4px 0 6px;
-    }
-
-    /* Company name: faint underline always, full-color underline grows in on hover (links only) */
+    /* Links: pink underline always, dark underline grows in on hover */
     .company {
       color: var(--text);
       font-weight: 500;
       text-decoration: none;
       background-image:
         linear-gradient(var(--text), var(--text)),
-        linear-gradient(var(--faint), var(--faint));
+        linear-gradient(var(--pink), var(--pink));
       background-repeat: no-repeat;
       background-position: 0 100%, 0 100%;
       background-size: 0% 1px, 100% 1px;
@@ -208,63 +148,77 @@
       background-size: 100% 1px, 100% 1px;
     }
 
-    .section-list .date {
-      margin-left: 12px;
+    .motion-toggle {
+      display: block;
+      margin: 14px 0 0 -12px;
+      padding: 8px 12px;
+      font: 400 12px 'Shippori Mincho', serif;
+      color: var(--muted);
+      background: none;
+      border: 0;
+      cursor: pointer;
+      transition: color 0.15s;
+    }
+    .motion-toggle[hidden] { display: none; }
+    .motion-toggle:hover { color: var(--text); }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
     }
 
-    #work .section-list em {
-      color: var(--text);
+    /* Tree on the left, words on the right, all on one screen */
+    @media (min-width: 620px) {
+      body {
+        display: grid;
+        grid-template-columns: min(58vw, 103vh, 1100px) minmax(0, 500px);
+        grid-template-rows: 1fr auto auto 1fr;
+        justify-content: center;
+      }
+      .stage { grid-column: 1; grid-row: 1 / 5; align-self: center; }
+      #hero { grid-column: 2; grid-row: 2; padding: 0 clamp(20px, 4vw, 56px) 0 12px; }
+      footer { grid-column: 2; grid-row: 3; padding: 0 clamp(20px, 4vw, 56px) 0 12px; }
+      #hero li { margin-bottom: 10px; padding-left: 20px; font-size: clamp(14px, 1.5vw, 17px); }
     }
 
-    footer {
-      max-width: 680px;
-      margin: 0 auto;
-      padding: 0 48px 80px;
+    @media (max-width: 619px) {
+      /* zoom in so the characters stay readable on a phone */
+      .stage { padding-top: 89.5%; }
+      .scene img, .scene canvas { width: 148%; margin-left: -30%; }
+      .scene canvas { inset: 0 auto auto 0; }
+      .contact-row { gap: 8px; }
     }
-
-    @media (max-width: 480px) {
-      #hero, .section, footer { padding-left: 24px; padding-right: 24px; }
-      .banner { width: calc(100% - 48px); }
-      .contact-row { gap: 8px; flex-wrap: wrap; }
-    }
-
   </style>
 </head>
 <body>
-<img class="banner" src="wallpaper.jpg" alt="">
+<div class="stage">
+  <div class="scene">
+    <img src="wallpaper.jpg" width="1080" height="360" alt="Ink drawing of three friends sitting under a cherry blossom tree on a grassy hill">
+  </div>
+</div>
 <section id="hero">
-    <div class="name-row">
-      <h1>Johnathan Chang</h1>
-    </div>
-
-    <div class="hover-slide" style="margin-top:32px;">
-      <p><em>What I'm working on:</em></p>
-      <ul class="hero-list">
-        <li>Passionate about growth, marketing, and consumer apps.</li>
-        <li>Working to become a high-end growth marketer who can bring exceptional products to market.</li>
-        <li>In my free time, I enjoy travelling, cooking, and playing sports.</li>
-      </ul>
-    </div>
-  </section>
-
-  <section id="writing" class="section">
-    <h2>Writing</h2>
-    <ul class="section-list">
-      <li><a data-href="https://johnathanjp7.substack.com/p/on-2026" target="_blank" class="company">On 2026</a><em class="date">Nov 2026</em></li>
-      <li><a data-href="pre-med-to-growth.html" class="company">From Pre-Med to Growth and Product Engineering</a><em class="date">June 2026</em></li>
+    <h1 class="enter" style="--i:0">Hi, I'm Johnathan.</h1>
+    <ul>
+      <li class="enter" style="--i:1">Founding growth @ <a data-href="https://www.launchpointhq.com" target="_blank" class="company">Launchpoint</a>, based in Toronto.</li>
+      <li class="enter" style="--i:2">Scaling consumer apps, building an app to take away your screen time.</li>
+      <li class="enter" style="--i:3">Passionate about growth, consumer software, and applied ML.</li>
+      <li class="enter" style="--i:4">I love cutting hair, playing basketball, and travelling to new places.</li>
+      <li class="enter" id="writing" style="--i:5">Lately I've been writing about <a data-href="https://johnathanjp7.substack.com/p/on-2026" target="_blank" class="company">2026</a> and <a data-href="pre-med-to-growth.html" class="company">going from pre-med to growth and product engineering</a>.</li>
     </ul>
   </section>
 
   <footer>
-    <div class="contact-row">
+    <div class="contact-row enter" style="--i:6">
       <a data-href="https://www.linkedin.com/in/johnathan-chang7/" target="_blank">LinkedIn</a>
       <a data-href="https://x.com/johnathanjp7" target="_blank">X</a>
       <a data-href="https://github.com/johnathanchang" target="_blank">GitHub</a>
       <a data-href="https://substack.com/@johnathanjp7" target="_blank">Substack</a>
       <a data-href="mailto:changj68@mcmaster.ca">Email</a>
     </div>
+    <button class="motion-toggle enter" style="--i:7" type="button" hidden>Pause motion</button>
   </footer>
 
   <script src="links.js"></script>
+  <script src="tree.js" onerror="document.documentElement.classList.remove('motion')"></script>
+  <script src="scene.js" onerror="document.documentElement.classList.remove('motion')"></script>
 </body>
 </html>
