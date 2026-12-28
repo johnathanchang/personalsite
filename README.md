@@ -15,6 +15,7 @@ Other writing lives on [Substack](https://substack.com/@johnathanjp7) and is lin
 - **`tree.js`** – The 3D cherry blossom tree. It grows when the page loads, spins when dragged, and drops petals (more when it spins fast). The `seed` number decides its shape.
 - **`scene.js`** – Brings the home page banner to life: ink reveal, breathing characters, smoke, grass, falling petals, and reactions to the mouse and taps. No libraries.
 - **`wallpaper.jpg`** – The banner drawing. `scene.js` uses positions measured on this exact image, so update them if the image changes.
+- **`link-preview.jpg`** – The card people see when a page is shared (1200 x 630). It's a still picture, so remake it if the name, job or design changes.
 - **`favicon.svg`** – Browser tab icon
 
 ## Design
