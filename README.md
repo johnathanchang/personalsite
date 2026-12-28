@@ -17,7 +17,7 @@ Other writing lives on [Substack](https://substack.com/@johnathanjp7) and is lin
 
 ## Design
 
-- [Manrope](https://fonts.google.com/specimen/Manrope) throughout, with a small [DM Mono](https://fonts.google.com/specimen/DM+Mono) label on the essay page
+- [Shippori Mincho](https://fonts.google.com/specimen/Shippori+Mincho) throughout, with a small [DM Mono](https://fonts.google.com/specimen/DM+Mono) label on the essay page
 - White background with grey text, light mode only
 - Black and white banner drawing that fades into the page
 - Bio and Writing entries slide slightly to the right on hover
