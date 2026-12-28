@@ -1,18 +1,27 @@
 # Personal Site
 
-My personal website — hand-written HTML and CSS, no frameworks, no build step.
+My personal website. Hand-written HTML and CSS, no frameworks, no build step.
 
 ## Pages
 
-- **`index.html`** — Home: bio, what I'm working on, and the Work and Writing sections
-- **`pre-med-to-growth.html`** — Essay: From Pre-Med to Growth and Product Engineering (linked from the Writing section)
+- **`index.html`** – Home: banner, short bio, Writing section, and contact links
+- **`pre-med-to-growth.html`** – Essay: From Pre-Med to Growth and Product Engineering (linked from the Writing section)
+
+Other writing lives on [Substack](https://substack.com/@johnathanjp7) and is linked from the Writing section.
+
+## Other files
+
+- **`links.js`** – Opens the Writing and contact links on click, so the browser doesn't show the URL in the corner on hover. Used by both pages.
+- **`wallpaper.jpg`** – Home page banner
+- **`favicon.svg`** – Browser tab icon
 
 ## Design
 
-- Serif typography ([Lora](https://fonts.google.com/specimen/Lora)) with [DM Mono](https://fonts.google.com/specimen/DM+Mono) accents
-- Dark mode by default with a light-mode toggle (☀︎) on every page
-- Hover slide effect on cards and entries
-- Each page is fully self-contained — styles live in a `<style>` block per page
+- [Manrope](https://fonts.google.com/specimen/Manrope) throughout, with a small [DM Mono](https://fonts.google.com/specimen/DM+Mono) label on the essay page
+- White background with grey text, light mode only
+- Black and white banner drawing that fades into the page
+- Bio and Writing entries slide slightly to the right on hover
+- Styles live in a `<style>` block in each page
 
 ## Running locally
 
@@ -26,6 +35,6 @@ Then open [http://localhost:8743](http://localhost:8743).
 
 ## Deployment
 
-Deployed on [Vercel](https://vercel.com) — pushes to `main` deploy automatically.
+Deployed on [Vercel](https://vercel.com). Pushes to `main` deploy automatically.
 
 > Note: Vercel's build runs on Linux, so image filename case matters. Reference image files with their exact casing.
