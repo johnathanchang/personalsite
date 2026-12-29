@@ -115,7 +115,7 @@
   sky.setAttribute('aria-hidden', 'true');
   var ctx = sky.getContext('2d');
   var petals = [];
-  var vw = 0, vh = 0;
+  var vw = 0, vh = 0, fitted = '';
 
   function dropPetal() {
     var from = tree.dropPoint(); // null until the tree has bloomed
@@ -133,6 +133,10 @@
 
   function resize() {
     var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    // Phones send this when the address bar slides away. Resizing a canvas wipes it, so skip those.
+    var size = [stage.clientWidth, stage.clientHeight, dpr].join();
+    if (size === fitted) return;
+    fitted = size;
     canvas.width = Math.round(canvas.clientWidth * dpr);
     canvas.height = Math.round(canvas.clientHeight * dpr);
     gl.viewport(0, 0, canvas.width, canvas.height);
@@ -142,11 +146,11 @@
     sky.height = vh * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     tree.resize();
-    if (!running) draw();
+    draw();
   }
 
   // State
-  var time = 0, last = 0, reveal = 0, puff = 0.2, gust = 0, due = 0;
+  var time = 0, last = 0, reveal = 0, puff = 0.2, gust = 0, wind = 1, due = 0;
   var look = [0, 0], lookTo = [0, 0];
   var perk = [0, 0, 0], speed = [0, 0, 0], hovered = -1;
   var pointer = { x: -999, y: -999 };
@@ -157,13 +161,14 @@
     reveal = Math.min(1, reveal + dt / 2.2);
     puff = (puff + dt / 6) % 1;
     gust *= Math.exp(-dt * 1.3);
+    wind += (1 + gust * 3.6 - wind) * (1 - Math.exp(-dt * 4)); // builds up, so a click sways the tree instead of snapping it
     for (var a = 0; a < 2; a++) look[a] += (lookTo[a] - look[a]) * (1 - Math.exp(-dt * 4));
     for (var i = 0; i < 3; i++) {
       var target = i === hovered ? 0.05 : 0;
       speed[i] += ((target - perk[i]) * 170 - speed[i] * 9) * dt; // a springy bounce
       perk[i] += speed[i] * dt;
     }
-    tree.step(dt, 1 + gust * 2.2, look[0], drag && drag.moved);
+    tree.step(dt, wind, look[0], drag && drag.moved);
     // A few petals at rest, many more the faster the tree spins
     due += dt * ((vw < 600 ? 1.2 : 2) + Math.min(120, Math.max(0, tree.spinSpeed() - 0.2) * 50));
     while (due > 1) { dropPetal(); due--; }
@@ -188,7 +193,7 @@
   function draw() {
     if (!ready) return;
     gl.uniform1f(u.time, time);
-    gl.uniform1f(u.wind, 1 + gust * 2.2);
+    gl.uniform1f(u.wind, wind);
     gl.uniform1f(u.reveal, paused ? 1 : 1 - Math.pow(1 - reveal, 1.6));
     gl.uniform1f(u.puff, puff);
     gl.uniform2f(u.look, look[0], look[1]);

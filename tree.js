@@ -140,6 +140,13 @@
   segments.forEach(function (s) { shape(s.a); shape(s.b); });
   blossoms.forEach(shape);
 
+  // Both of these are decided once, here. Changing them while the tree turns makes it flicker.
+  // Small screens leave out every third flower, always the same ones.
+  blossoms.forEach(function (b, i) { b.spare = i % 3 === 0; });
+  // Stacking order, trunk outwards. In front of the trunk, further out always means closer
+  // to you, and behind it the reverse, so this order stays right however far the tree turns.
+  blossoms.sort(function (a, b) { return a.x * a.x + a.z * a.z - b.x * b.x - b.z * b.z; });
+
   // Roots gripping the hill
   [[-24, -5, 6], [20, -7, 8], [-10, -9, 14], [10, -10, 12]].forEach(function (r) {
     segments.push({ a: { x: 0, y: 7, z: 0 }, b: { x: r[0], y: r[1], z: r[2] }, w: 7, level: 5, start: 0, length: 40 });
@@ -210,9 +217,14 @@
   var A = {}, B = {};
   function drawBlossoms(front) {
     for (var i = 0; i < blossoms.length; i++) {
-      var b = blossoms[i];
-      if ((b.at.z > 0) !== front || (small && i % 3 === 0)) continue;
+      var b = blossoms[front ? i : blossoms.length - 1 - i];
+      if (small && b.spare) continue;
+      // 0 is behind the branches, 1 is in front. In between, a flower is drawn on both sides:
+      // the front one grows until it covers the pale one, so it blooms forward instead of jumping.
+      var near = Math.min(1, Math.max(0, b.at.z / 80 + 0.5));
+      if (near === (front ? 0 : 1)) continue;
       var s = pop((age - b.start) / 0.6) * b.size * b.at.k * scale * dpr * 2 * (small ? 1.25 : 1);
+      if (front) s *= near * (2 - near); // quick at first, then a soft finish
       if (s <= 0) continue;
       var t = b.turn + Math.sin(clock * 1.2 + b.turn) * 0.12 * wind;
       var c = Math.cos(t), n = Math.sin(t), tilt = 0.72 + 0.28 * Math.sin(b.turn * 5);
@@ -229,7 +241,6 @@
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     blossoms.forEach(function (b) { b.at = place(b, b.at || {}); });
-    blossoms.sort(function (a, b) { return a.at.z - b.at.z; });
     drawBlossoms(false);
 
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
