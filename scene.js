@@ -6,7 +6,6 @@
   var root = document.documentElement;
   var scene = document.querySelector('.scene');
   var img = scene.querySelector('img');
-  var button = document.querySelector('.motion-toggle');
   var W = 1080, H = 360; // size of wallpaper.jpg; every position below is in its pixels
 
   var tree = window.tree, sakura = window.sakura; // from tree.js
@@ -154,7 +153,7 @@
   var look = [0, 0], lookTo = [0, 0];
   var perk = [0, 0, 0], speed = [0, 0, 0], hovered = -1;
   var pointer = { x: -999, y: -999 };
-  var running = false, paused = false, ready = false, raf = 0;
+  var running = false, ready = false, raf = 0;
 
   function step(dt) {
     time += dt;
@@ -194,16 +193,14 @@
     if (!ready) return;
     gl.uniform1f(u.time, time);
     gl.uniform1f(u.wind, wind);
-    gl.uniform1f(u.reveal, paused ? 1 : 1 - Math.pow(1 - reveal, 1.6));
+    gl.uniform1f(u.reveal, 1 - Math.pow(1 - reveal, 1.6));
     gl.uniform1f(u.puff, puff);
     gl.uniform2f(u.look, look[0], look[1]);
     gl.uniform3f(u.perk, perk[0], perk[1], perk[2]);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 
-    if (paused) tree.grown();
     tree.draw();
     ctx.clearRect(0, 0, vw, vh);
-    if (paused) return;
     petals.forEach(function (p) {
       // Fade out as they reach the bottom of the hill, before your words start
       ctx.globalAlpha = Math.min(1, p.age * 3) * Math.min(1, Math.max(0, (vh - 8 - p.y) / 70));
@@ -230,7 +227,7 @@
   }
 
   function update() {
-    var shouldRun = ready && !paused && !document.hidden;
+    var shouldRun = ready && !document.hidden;
     if (shouldRun && !running) {
       last = performance.now();
       raf = requestAnimationFrame(frame);
@@ -267,14 +264,14 @@
   });
   scene.addEventListener('pointermove', function (e) {
     if (e.pointerType !== 'mouse') return;
-    hovered = paused ? -1 : personAt(e);
+    hovered = personAt(e);
     scene.style.cursor = hovered > -1 ? 'pointer' : '';
   });
   scene.addEventListener('pointerleave', function () { hovered = -1; });
   // Drag sideways to spin the tree
   var drag = null;
   stage.addEventListener('pointerdown', function (e) {
-    if (paused || e.button || e.target.closest('a')) return;
+    if (e.button || e.target.closest('a')) return;
     drag = { x: e.clientX, from: e.clientX, time: performance.now(), moved: false };
   });
   window.addEventListener('pointermove', function (e) {
@@ -296,7 +293,7 @@
 
   // Click or tap: a gust shakes petals loose, and whoever was tapped bounces
   stage.addEventListener('click', function (e) {
-    if (paused || (drag && drag.moved) || e.target.closest('a')) return;
+    if ((drag && drag.moved) || e.target.closest('a')) return;
     gust = 1;
     for (var n = 0; n < (vw < 600 ? 14 : 34); n++) dropPetal();
     var who = personAt(e);
@@ -304,16 +301,6 @@
     if (who === 2) puff = 0; // the smoker blows a fresh cloud
   });
 
-  function setPaused(value) {
-    paused = value;
-    button.textContent = paused ? 'Play motion' : 'Pause motion';
-    if (paused) scene.style.cursor = '';
-    update();
-  }
-  button.addEventListener('click', function () {
-    setPaused(!paused);
-    try { localStorage.setItem('motion', paused ? 'off' : 'on'); } catch (err) {}
-  });
   document.addEventListener('visibilitychange', update);
   window.addEventListener('resize', resize);
   canvas.addEventListener('webglcontextlost', function () {
@@ -321,7 +308,6 @@
     update();
     canvas.remove();
     sky.remove();
-    button.hidden = true;
     showStillImage();
   });
 
@@ -336,12 +322,9 @@
     canvas.setAttribute('aria-hidden', 'true');
     scene.appendChild(canvas);
     stage.insertBefore(sky, scene);
-    button.hidden = false;
     ready = true;
     resize();
-    var saved = null;
-    try { saved = localStorage.getItem('motion'); } catch (err) {}
-    setPaused(saved === 'off');
+    update();
   }
   if (img.complete && img.naturalWidth) start();
   else {

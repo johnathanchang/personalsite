@@ -164,20 +164,6 @@
       background-size: 100% 1px, 100% 1px;
     }
 
-    .motion-toggle {
-      display: block;
-      margin: 14px 0 0 -12px;
-      padding: 8px 12px;
-      font: 400 12px 'Shippori Mincho', serif;
-      color: var(--muted);
-      background: none;
-      border: 0;
-      cursor: pointer;
-      transition: color 0.15s;
-    }
-    .motion-toggle[hidden] { display: none; }
-    .motion-toggle:hover { color: var(--text); }
-
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
     }
@@ -230,7 +216,6 @@
       <a data-href="https://substack.com/@johnathanjp7" target="_blank">Substack</a>
       <a data-href="mailto:changj68@mcmaster.ca">Email</a>
     </div>
-    <button class="motion-toggle enter" style="--i:7" type="button" hidden>Pause motion</button>
   </footer>
 
   <script src="links.js"></script>
