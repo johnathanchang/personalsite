@@ -283,7 +283,6 @@
   window.tree = {
     resize: resize,
     draw: draw,
-    grown: function () { age = finish; },
     step: function (dt, w, look, dragging) {
       age += dt;
       clock += dt;
